@@ -1,115 +1,114 @@
 {% load static %}
 {% load friday_tags %}
 <div class="slide-over-panel" style="position: fixed; top: 0; right: 0; width: 600px; height: 100vh; background: var(--bs-body-bg); box-shadow: -4px 0 24px rgba(0,0,0,0.15); overflow-y: auto; z-index: 1050; padding: 2rem;">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-outline-secondary" onclick="closeSlideOver();">
-                <i class="bi bi-arrow-left"></i> Back
-            </button>
-            <a href="{% url 'tasks:task-detail-full' task.pk %}"
-               class="btn btn-outline-secondary btn-sm"
-               title="Open full view">
-                <i class="bi bi-arrows-fullscreen"></i>
+    <div class="slide-over-header {% if task.parent_task %}slide-over-subtask{% endif %}">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="closeSlideOver();">
+                    <i class="bi bi-arrow-left"></i> Back
+                </button>
+                <a href="{% url 'tasks:task-detail-full' task.pk %}"
+                   class="btn btn-outline-secondary btn-sm"
+                   title="Open full view">
+                    <i class="bi bi-arrows-fullscreen"></i>
+                </a>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <form method="POST" action="{% url 'tasks:task-clone' task.pk %}">
+                            {% csrf_token %}
+                            <div class="form-check mb-2 px-3 pt-2">
+                                <input class="form-check-input" type="checkbox"
+                                       name="include_subtasks" value="1" id="clone-subtasks">
+                                <label class="form-check-label" for="clone-subtasks"
+                                       style="font-size:13px;">
+                                    Subtasks mit klonen
+                                </label>
+                            </div>
+                            <button type="submit" class="dropdown-item">
+                                <i class="bi bi-copy me-2"></i> Task klonen
+                            </button>
+                        </form>
+                    </li>
+                    {% if user_role == 'manager' or request.user.is_staff %}
+                    <li>
+                        <button class="dropdown-item"
+                                hx-get="{% url 'tasks:task-move-project-form' task.pk %}"
+                                hx-target="#task-move-modal"
+                                hx-swap="innerHTML"
+                                data-bs-toggle="modal"
+                                data-bs-target="#task-move-modal-container">
+                            <i class="bi bi-arrow-right-square me-2"></i>
+                            In anderes Projekt verschieben
+                        </button>
+                    </li>
+                    {% endif %}
+                    {% if user_role == 'manager' or task.created_by == request.user %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item text-danger"
+                           hx-post="{% url 'tasks:task-delete' task.pk %}"
+                           hx-confirm="Delete this task?"
+                           onclick="closeSlideOver();">
+                            <i class="bi bi-trash"></i> Delete Task
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        {% if task.parent_task %}
+        <div class="subtask-badge">
+            <i class="bi bi-diagram-2"></i>
+            Unteraufgabe von:
+            <a hx-get="{% url 'tasks:task-detail' task.parent_task.pk %}"
+               hx-target="#slide-over"
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               href="{% url 'tasks:task-detail-full' task.parent_task.pk %}"
+               aria-label="Unteraufgabe von: {{ task.parent_task.title }}"
+               class="text-decoration-none fw-medium"
+               style="color:var(--friday-accent);">
+                {{ task.parent_task.title|truncatechars:40 }}
             </a>
         </div>
-        <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
-                <i class="bi bi-three-dots-vertical"></i>
-            </button>
-            <ul class="dropdown-menu">
-                <li>
-                    <form method="POST" action="{% url 'tasks:task-clone' task.pk %}">
-                        {% csrf_token %}
-                        <div class="form-check mb-2 px-3 pt-2">
-                            <input class="form-check-input" type="checkbox"
-                                   name="include_subtasks" value="1" id="clone-subtasks">
-                            <label class="form-check-label" for="clone-subtasks"
-                                   style="font-size:13px;">
-                                Subtasks mit klonen
-                            </label>
-                        </div>
-                        <button type="submit" class="dropdown-item">
-                            <i class="bi bi-copy me-2"></i> Task klonen
-                        </button>
-                    </form>
-                </li>
-                {% if user_role == 'manager' or request.user.is_staff %}
-                <li>
-                    <button class="dropdown-item"
-                            hx-get="{% url 'tasks:task-move-project-form' task.pk %}"
-                            hx-target="#task-move-modal"
-                            hx-swap="innerHTML"
-                            data-bs-toggle="modal"
-                            data-bs-target="#task-move-modal-container">
-                        <i class="bi bi-arrow-right-square me-2"></i>
-                        In anderes Projekt verschieben
-                    </button>
-                </li>
-                {% endif %}
-                {% if user_role == 'manager' or task.created_by == request.user %}
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                    <a class="dropdown-item text-danger"
-                       hx-post="{% url 'tasks:task-delete' task.pk %}"
-                       hx-confirm="Delete this task?"
-                       onclick="closeSlideOver();">
-                        <i class="bi bi-trash"></i> Delete Task
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
-        </div>
-    </div>
-
-    <!-- Title (editable) -->
-    {% include 'tasks/partials/field_title.html' with mode='view' %}
-
-    {% if task.parent_task %}
-    <div class="mb-3 d-flex align-items-center gap-2"
-         style="font-size:13px;">
-        <i class="bi bi-diagram-2 text-muted"></i>
-        <span class="text-muted">Unteraufgabe von:</span>
-        <a hx-get="{% url 'tasks:task-detail' task.parent_task.pk %}"
-           hx-target="#slide-over"
-           hx-swap="innerHTML"
-           hx-push-url="true"
-           href="{% url 'tasks:task-detail-full' task.parent_task.pk %}"
-           class="fw-medium text-decoration-none"
-           style="color:var(--friday-accent);">
-            {{ task.parent_task.title }}
-        </a>
-        <span class="badge bg-secondary" style="font-size:11px;">
-            {{ task.parent_task.get_status_display }}
-        </span>
-    </div>
-    {% endif %}
-
-    <!-- Project & Status -->
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <a href="{% url 'projects:project-detail' task.project.pk %}" class="text-decoration-none">
-            <span style="display: inline-block; width: 4px; height: 16px; background-color: {{ task.project.color }}; border-radius: 2px; margin-right: 8px;"></span>
-            {{ task.project.name }}
-        </a>
-        <select class="form-select form-select-sm" style="width: auto;"
-                name="status"
-                hx-post="{% url 'tasks:task-status' task.pk %}"
-                hx-trigger="change"
-                hx-include="this">
-            {% for value, label in task.STATUS_CHOICES %}
-            <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        {% if task.status != 'done' %}
-        <button class="btn btn-success btn-sm ms-auto"
-                hx-get="{% url 'tasks:task-close-form' task.pk %}"
-                hx-target="#task-close-modal"
-                hx-swap="innerHTML"
-                data-bs-toggle="modal"
-                data-bs-target="#task-close-modal-container">
-          <i class="bi bi-check-circle me-1"></i> Task abschließen
-        </button>
         {% endif %}
+
+        <!-- Title (editable) -->
+        {% include 'tasks/partials/field_title.html' with mode='view' %}
+
+        <!-- Project & Status -->
+        <div class="d-flex align-items-center gap-3 mb-0">
+            <a href="{% url 'projects:project-detail' task.project.pk %}" class="text-decoration-none">
+                <span style="display: inline-block; width: 4px; height: 16px; background-color: {{ task.project.color }}; border-radius: 2px; margin-right: 8px;"></span>
+                {{ task.project.name }}
+            </a>
+            <select class="form-select form-select-sm" style="width: auto;"
+                    name="status"
+                    hx-post="{% url 'tasks:task-status' task.pk %}"
+                    hx-trigger="change"
+                    hx-include="this">
+                {% for value, label in task.STATUS_CHOICES %}
+                <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% if task.status != 'done' %}
+            <button class="btn btn-success btn-sm ms-auto"
+                    hx-get="{% url 'tasks:task-close-form' task.pk %}"
+                    hx-target="#task-close-modal"
+                    hx-swap="innerHTML"
+                    data-bs-toggle="modal"
+                    data-bs-target="#task-close-modal-container">
+              <i class="bi bi-check-circle me-1"></i> Task abschließen
+            </button>
+            {% endif %}
+        </div>
     </div>
 
     <!-- Description -->

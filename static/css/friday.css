@@ -708,6 +708,32 @@ body {
     transition: box-shadow 0.15s, transform 0.1s;
 }
 
+.kanban-card-subtask {
+    background: var(--friday-surface-alt) !important;
+    border-color: var(--friday-border) !important;
+    border-left-width: 2px !important;
+    margin-left: 12px;
+    opacity: 0.92;
+}
+
+[data-bs-theme="light"] .kanban-card-subtask {
+    background: #f0efe9 !important;
+}
+
+[data-bs-theme="dark"] .kanban-card-subtask {
+    background: rgba(255,255,255,0.04) !important;
+}
+
+.kanban-card-subtask .subtask-indicator {
+    font-size: 10px;
+    color: var(--friday-text-muted);
+    opacity: 0.8;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .task-card:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     transform: translateY(-1px);
@@ -765,6 +791,38 @@ body {
 
 .slide-over.active {
     transform: translateX(0);
+}
+
+.slide-over-header {
+    margin-bottom: 24px;
+}
+
+.slide-over-subtask {
+    background: var(--friday-surface-alt);
+    border: 1px solid var(--friday-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+}
+
+[data-bs-theme="light"] .slide-over-subtask {
+    background: #f0efe9;
+}
+
+[data-bs-theme="dark"] .slide-over-subtask {
+    background: rgba(255,255,255,0.05);
+}
+
+.slide-over-header .subtask-badge,
+.task-full-header .subtask-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--friday-text-muted);
+    background: var(--friday-border);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 12px;
 }
 
 /* ============================================
@@ -1524,6 +1582,25 @@ body {
   grid-template-columns: 1fr 340px;
   gap: 20px;
   align-items: start;
+}
+
+.task-full-header {
+  margin-bottom: 16px;
+}
+
+.task-full-header-subtask {
+  background: var(--friday-surface-alt);
+  border-radius: 10px;
+  padding: 16px 20px;
+  border: 1px solid var(--friday-border);
+}
+
+[data-bs-theme="light"] .task-full-header-subtask {
+  background: #f0efe9;
+}
+
+[data-bs-theme="dark"] .task-full-header-subtask {
+  background: rgba(255,255,255,0.05);
 }
 
 @media (max-width: 992px) {

@@ -1,11 +1,10 @@
 {% load friday_tags %}
-<div class="card task-card" data-task-id="{{ task.pk }}" style="border-left: 4px solid {{ task.project.color }}; cursor: pointer;">
+<div class="card task-card {% if task.parent_task %}kanban-card-subtask{% endif %}" data-task-id="{{ task.pk }}" style="border-left: 4px solid {{ task.project.color }}; cursor: pointer;">
     <div class="card-body">
         {% if task.parent_task %}
-        <div class="d-flex align-items-center gap-1 mb-1"
-             style="font-size:11px; color:var(--friday-text-muted);">
+        <div class="subtask-indicator">
             <i class="bi bi-diagram-2" style="font-size:10px;"></i>
-            <span>{{ task.parent_task.title }}</span>
+            <span title="{{ task.parent_task.title }}">{{ task.parent_task.title|truncatechars:30 }}</span>
         </div>
         {% endif %}
 
