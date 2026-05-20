@@ -14,3 +14,4 @@ anthropic>=0.40
 PyYAML>=6.0
 Markdown>=3.6
 bleach>=6.1
+weaviate-client>=4.0.0
