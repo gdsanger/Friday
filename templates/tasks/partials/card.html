@@ -4,7 +4,7 @@
         {% if task.parent_task %}
         <div class="subtask-indicator">
             <i class="bi bi-diagram-2" style="font-size:10px;"></i>
-            <span>{{ task.parent_task.title|truncatechars:30 }}</span>
+            <span title="{{ task.parent_task.title }}">{{ task.parent_task.title|truncatechars:30 }}</span>
         </div>
         {% endif %}
 

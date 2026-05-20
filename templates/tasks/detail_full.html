@@ -79,6 +79,7 @@
             <i class="bi bi-diagram-2"></i>
             Unteraufgabe von:
             <a href="{% url 'tasks:task-detail-full' task.parent_task.pk %}"
+               aria-label="Unteraufgabe von: {{ task.parent_task.title }}"
                class="text-decoration-none fw-medium"
                style="color:var(--friday-accent);">
                 {{ task.parent_task.title|truncatechars:40 }}
