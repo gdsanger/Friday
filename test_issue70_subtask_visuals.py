@@ -63,7 +63,7 @@ class TestIssue70SubtaskVisuals(TestCase):
         self.assertContains(response, 'subtask-indicator')
         self.assertContains(response, self.parent_task.title)
 
-    def test_slide_over_subtask_header_links_to_parent_slide_over(self):
+    def test_slide_over_subtask_header_contains_parent_links(self):
         response = self.client.get(
             reverse('tasks:task-detail', args=[self.subtask.pk]),
             HTTP_HX_REQUEST='true',
