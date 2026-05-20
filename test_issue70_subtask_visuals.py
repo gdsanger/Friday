@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -56,10 +59,9 @@ class TestIssue70SubtaskVisuals(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.subtask.title)
-        self.assertContains(response, 'kanban-card-subtask')
+        self.assertContains(response, 'kanban-card-subtask', count=1)
         self.assertContains(response, 'subtask-indicator')
         self.assertContains(response, self.parent_task.title)
-        self.assertEqual(response.content.decode('utf-8').count('kanban-card-subtask'), 1)
 
     def test_slide_over_subtask_header_links_to_parent_slide_over(self):
         response = self.client.get(
@@ -88,7 +90,9 @@ class TestIssue70SubtaskVisuals(TestCase):
         )
 
     def test_css_defines_subtask_visual_treatments(self):
-        with open('/home/runner/work/Friday/Friday/static/css/friday.css', 'r') as css_file:
+        css_path = Path(settings.BASE_DIR) / 'static' / 'css' / 'friday.css'
+
+        with css_path.open('r') as css_file:
             css = css_file.read()
 
         self.assertIn('.kanban-card-subtask', css)
