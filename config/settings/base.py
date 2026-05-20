@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'apps.notifications',
     'apps.admin_panel',
     'apps.portal',
+    'apps.search',
 ]
 
 MIDDLEWARE = [
@@ -185,3 +186,7 @@ AI_FALLBACK_PROVIDER = env('AI_FALLBACK_PROVIDER', default='claude')
 
 # Field Encryption
 FIELD_ENCRYPTION_KEY = env('FIELD_ENCRYPTION_KEY', default='')
+
+# Weaviate Configuration
+WEAVIATE_URL = env('WEAVIATE_URL', default='http://localhost:8080')
+WEAVIATE_API_KEY = env('WEAVIATE_API_KEY', default='')
