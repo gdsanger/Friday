@@ -201,7 +201,19 @@ def profile_view(request):
         user.notify_email = request.POST.get('notify_email') == 'on'
         user.notify_inapp = request.POST.get('notify_inapp') == 'on'
         user.timezone = (request.POST.get('timezone') or user.timezone).strip() or user.timezone
-        user.save(update_fields=['notify_email', 'notify_inapp', 'timezone'])
+
+        # Update escalation_days only for management roles
+        if user.has_management_role:
+            escalation_days = request.POST.get('escalation_days')
+            if escalation_days:
+                try:
+                    escalation_days = int(escalation_days)
+                    if 1 <= escalation_days <= 30:
+                        user.escalation_days = escalation_days
+                except (ValueError, TypeError):
+                    pass
+
+        user.save(update_fields=['notify_email', 'notify_inapp', 'timezone', 'escalation_days'])
         return redirect('accounts:profile')
 
     teams = getattr(request.user, 'teams', None)

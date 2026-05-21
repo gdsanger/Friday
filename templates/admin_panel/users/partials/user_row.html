@@ -22,6 +22,15 @@
     </td>
     <td>{{ u.email }}</td>
     <td>
+        {% if u.global_role == 'project_manager' %}
+        <span class="badge bg-danger">PM</span>
+        {% elif u.global_role == 'team_lead' %}
+        <span class="badge bg-warning">TL</span>
+        {% else %}
+        <span class="badge bg-secondary">MA</span>
+        {% endif %}
+    </td>
+    <td>
         {% for membership in u.team_memberships.all %}
         <span class="badge" style="background-color: {{ membership.team.color }};">
             {{ membership.team.name }}

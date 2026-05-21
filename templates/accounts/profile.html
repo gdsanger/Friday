@@ -39,7 +39,23 @@
 
                     <div class="row g-4">
                         <div class="col-12 col-md-6">
-                            <h6 class="text-uppercase text-muted mb-2">Teams</h6>
+                            <h6 class="text-uppercase text-muted mb-2">Role & Teams</h6>
+
+                            <!-- Role display (not editable by user) -->
+                            <div class="mb-3">
+                                <label class="form-label-sm text-muted">Deine Rolle</label>
+                                <div>
+                                    {% if user.is_project_manager %}
+                                    <span class="badge bg-danger">Projektmanager</span>
+                                    {% elif user.is_team_lead %}
+                                    <span class="badge bg-warning">Team Lead</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Mitarbeiter</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted mb-2 mt-4">Teams</h6>
                             {% if teams %}
                                 <ul class="list-group">
                                     {% for team in teams %}
@@ -79,6 +95,48 @@
                                     <input class="form-control" id="id_timezone" name="timezone" value="{{ user.timezone }}">
                                     <div class="form-text">Example: Europe/Berlin</div>
                                 </div>
+
+                                <!-- Escalation settings for PM and Team Lead -->
+                                {% if user.has_management_role %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-medium">Eskalations-Schwelle</label>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div>
+                                            <div class="text-muted mb-1" style="font-size:11px;">
+                                                {% if user.is_project_manager %}Projektmanager (du)
+                                                {% else %}Team Lead (du){% endif %}
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <input type="number" name="escalation_days"
+                                                       value="{{ user.escalation_days }}"
+                                                       min="1" max="30"
+                                                       class="form-control form-control-sm"
+                                                       style="max-width:80px;">
+                                                Tage
+                                            </div>
+                                        </div>
+                                        {% if user.is_project_manager %}
+                                        <div class="text-muted" style="font-size:20px;">→</div>
+                                        <div>
+                                            <div class="text-muted mb-1" style="font-size:11px;">
+                                                Team Lead (automatisch)
+                                            </div>
+                                            <div style="font-size:14px; font-weight:600;
+                                                        font-family:var(--font-mono);">
+                                                {{ user.teamlead_escalation_days }} Tage
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-text">
+                                        Nach wie vielen Tagen Überfälligkeit du eine
+                                        Eskalations-Zusammenfassung erhältst.
+                                        {% if user.is_project_manager %}
+                                        Team Leads erhalten die Info 2 Tage früher.
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
 
                                 <button class="btn btn-primary" type="submit">
                                     <i class="bi bi-save"></i> Save preferences

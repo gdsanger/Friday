@@ -4,6 +4,7 @@
             <tr>
                 <th>User</th>
                 <th>Email</th>
+                <th>Role</th>
                 <th>Teams</th>
                 <th>Active</th>
                 <th>Last Login</th>
@@ -15,7 +16,7 @@
             {% include 'admin_panel/users/partials/user_row.html' %}
             {% empty %}
             <tr>
-                <td colspan="6" class="text-center text-muted py-4">
+                <td colspan="7" class="text-center text-muted py-4">
                     No users found.
                 </td>
             </tr>

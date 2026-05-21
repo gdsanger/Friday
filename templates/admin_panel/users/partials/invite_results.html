@@ -91,6 +91,18 @@
                         </select>
                     </div>
 
+                    <!-- Global Role (Friday User only) -->
+                    <div class="col-md-3" id="global-role-group">
+                        <label class="form-label fw-medium" style="font-size:12px;">
+                            Globale Rolle
+                        </label>
+                        <select name="global_role" class="form-select form-select-sm">
+                            <option value="contributor">Mitarbeiter</option>
+                            <option value="team_lead">Team Lead</option>
+                            <option value="project_manager">Projektmanager</option>
+                        </select>
+                    </div>
+
                     <!-- Client (Portal only) -->
                     <div class="col-md-3" id="portal-client-group" style="display:none;">
                         <label class="form-label fw-medium" style="font-size:12px;">
@@ -152,6 +164,8 @@
 function togglePortalOptions(type) {
     document.getElementById('portal-client-group').style.display =
         type === 'portal' ? 'block' : 'none';
+    document.getElementById('global-role-group').style.display =
+        type === 'friday' ? 'block' : 'none';
     document.getElementById('team-group').style.display =
         type === 'friday' ? 'block' : 'none';
 }

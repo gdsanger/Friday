@@ -14,6 +14,7 @@ urlpatterns = [
     path('users/invite-azure/search/', views.UserInviteSearchView.as_view(), name='admin-user-invite-search'),
     path('users/invite-azure/provision/', views.UserProvisionView.as_view(), name='admin-user-provision'),
     path('users/<int:pk>/portal/', views.AdminUserPortalSettingsView.as_view(), name='admin-user-portal'),
+    path('users/<int:pk>/role/', views.AdminUserRoleSettingsView.as_view(), name='admin-user-role'),
     path('users/<int:pk>/toggle-active/', views.AdminUserToggleActiveView.as_view(), name='admin-user-toggle'),
 
     # Team management
