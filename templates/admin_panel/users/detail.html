@@ -62,7 +62,7 @@
     </div>
 </div>
 
-<!-- Teams -->
+<!-- Portal Settings -->
 <div class="card mb-4">
     <div class="card-header">
         <h5 class="mb-0">Portal Settings</h5>
@@ -96,6 +96,73 @@
             </div>
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-save"></i> Save Portal Settings
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Global Role -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Globale Rolle</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{% url 'admin_panel:admin-user-role' user_obj.pk %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label fw-medium">Globale Rolle</label>
+                <div class="d-flex flex-column gap-2">
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio"
+                               name="global_role" value="project_manager"
+                               id="role-pm"
+                               {% if user_obj.global_role == 'project_manager' %}checked{% endif %}>
+                        <label class="form-check-label" for="role-pm">
+                            Projektmanager
+                            <small class="text-muted d-block">Verantwortet Projekte, erhält Eskalations-Mails</small>
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio"
+                               name="global_role" value="team_lead"
+                               id="role-tl"
+                               {% if user_obj.global_role == 'team_lead' %}checked{% endif %}>
+                        <label class="form-check-label" for="role-tl">
+                            Team Lead
+                            <small class="text-muted d-block">Leitet Teams, erhält frühere Eskalations-Mails</small>
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio"
+                               name="global_role" value="contributor"
+                               id="role-contributor"
+                               {% if user_obj.global_role == 'contributor' %}checked{% endif %}>
+                        <label class="form-check-label" for="role-contributor">
+                            Mitarbeiter
+                            <small class="text-muted d-block">Bearbeitet Tasks, keine Eskalations-Mails</small>
+                        </label>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-medium">Eskalations-Schwelle (Tage)</label>
+                <input type="number" name="escalation_days"
+                       value="{{ user_obj.escalation_days }}"
+                       min="1" max="30"
+                       class="form-control"
+                       style="max-width:120px;">
+                <div class="form-text">
+                    Nach wie vielen Tagen Überfälligkeit eine Eskalations-Mail gesendet wird.
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Save Role Settings
             </button>
         </form>
     </div>

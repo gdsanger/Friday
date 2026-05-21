@@ -87,6 +87,7 @@
         </div>
       </div>
 
+      {% if request.user.has_management_role or request.user.is_staff %}
       <div class="col-md-6">
         <div class="dashboard-card h-100">
           <div hx-get="{% url 'dashboard:widget-capacity' %}"
@@ -97,6 +98,7 @@
           </div>
         </div>
       </div>
+      {% endif %}
 
     </div>
   </div>

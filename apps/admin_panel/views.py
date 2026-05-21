@@ -328,6 +328,35 @@ class AdminUserPortalSettingsView(StaffRequiredMixin, View):
         return redirect('admin_panel:admin-user-detail', pk=pk)
 
 
+class AdminUserRoleSettingsView(StaffRequiredMixin, View):
+    """Update global role and escalation settings for a user."""
+    def post(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+        global_role = request.POST.get('global_role', 'contributor')
+        escalation_days = request.POST.get('escalation_days', 3)
+
+        # Validate role
+        valid_roles = ['project_manager', 'team_lead', 'contributor']
+        if global_role not in valid_roles:
+            global_role = 'contributor'
+
+        # Validate escalation days
+        try:
+            escalation_days = int(escalation_days)
+            if escalation_days < 1:
+                escalation_days = 1
+            elif escalation_days > 30:
+                escalation_days = 30
+        except (ValueError, TypeError):
+            escalation_days = 3
+
+        user.global_role = global_role
+        user.escalation_days = escalation_days
+        user.save(update_fields=['global_role', 'escalation_days'])
+        messages.success(request, f'Role settings updated for {user.full_name}.')
+        return redirect('admin_panel:admin-user-detail', pk=pk)
+
+
 class UserInviteView(StaffRequiredMixin, TemplateView):
     """
     Main page for Azure AD user invitation.
@@ -405,9 +434,15 @@ class UserProvisionView(StaffRequiredMixin, View):
 
         azure_oids = request.POST.getlist('azure_oids[]')
         user_type = request.POST.get('user_type', 'friday')
+        global_role = request.POST.get('global_role', 'contributor')
         client_id = request.POST.get('portal_client') or None
         team_ids = request.POST.getlist('team_ids[]')
         send_invite = request.POST.get('send_invite', '1') == '1'
+
+        # Validate global role
+        valid_roles = ['project_manager', 'team_lead', 'contributor']
+        if global_role not in valid_roles:
+            global_role = 'contributor'
 
         if not azure_oids:
             return render(request, 'admin_panel/users/partials/provision_result.html', {
@@ -454,6 +489,7 @@ class UserProvisionView(StaffRequiredMixin, View):
                 is_active=True,
                 is_portal_user=(user_type == 'portal'),
                 portal_client_id=client_id if user_type == 'portal' else None,
+                global_role=global_role if user_type == 'friday' else 'contributor',
             )
             user.set_unusable_password()
             user.save()

@@ -211,3 +211,33 @@ def checklist_total(task):
         return task.checklist_items.count()
     except (AttributeError, TypeError):
         return 0
+
+
+@register.filter
+def has_role(user, role):
+    """Check if user has a specific role.
+
+    Usage: {% if request.user|has_role:'project_manager' %}
+
+    Args:
+        user: The user object
+        role: Role name (project_manager, team_lead, contributor)
+
+    Returns:
+        Boolean indicating if user has the specified role
+    """
+    if not user or not role:
+        return False
+
+    # Map role names to property names
+    role_map = {
+        'project_manager': 'is_project_manager',
+        'team_lead': 'is_team_lead',
+        'contributor': 'is_contributor',
+    }
+
+    property_name = role_map.get(role)
+    if not property_name:
+        return False
+
+    return getattr(user, property_name, False)
