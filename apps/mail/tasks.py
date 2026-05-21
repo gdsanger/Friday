@@ -298,3 +298,73 @@ def send_invitation_mail(user_id: int):
         recipients_override=[user.email],
     )
 
+
+@shared_task
+def send_escalation_notifications():
+    """
+    Täglich 08:30 — Eskalations-Zusammenfassungen.
+    PM und Team Leads mit global_role erhalten separate Mails.
+    """
+    from django.contrib.auth import get_user_model
+    from apps.mail.escalation import (
+        get_escalation_tasks_for_pm,
+        get_escalation_tasks_for_teamlead,
+        serialize_tasks,
+    )
+    from apps.mail.dispatcher import dispatch
+    from apps.mail.models import MailHook
+    from datetime import date
+
+    User  = get_user_model()
+    today = date.today().strftime('%d.%m.%Y')
+
+    # ── Projektmanager ────────────────────────────────────────
+    for pm in User.objects.filter(
+        is_active=True,
+        notify_email=True,
+        is_portal_user=False,
+        global_role=User.ROLE_PROJECT_MANAGER,
+    ):
+        tasks = get_escalation_tasks_for_pm(pm)
+        if not tasks:
+            continue
+
+        serialized = serialize_tasks(tasks)
+        dispatch(
+            event=MailHook.EVENT_ESCALATION_PM,
+            context={
+                'recipient_name':  pm.full_name,
+                'escalation_days': pm.escalation_days,
+                'today_str':       today,
+                'task_count':      len(tasks),
+                'tasks':           serialized,
+            },
+            recipients_override=[pm.email],
+        )
+        logger.info(f'Sent escalation PM email to {pm.email} for {len(tasks)} tasks')
+
+    # ── Team Leads ────────────────────────────────────────────
+    for lead in User.objects.filter(
+        is_active=True,
+        notify_email=True,
+        is_portal_user=False,
+        global_role=User.ROLE_TEAM_LEAD,
+    ):
+        tasks = get_escalation_tasks_for_teamlead(lead)
+        if not tasks:
+            continue
+
+        serialized = serialize_tasks(tasks)
+        dispatch(
+            event=MailHook.EVENT_ESCALATION_TEAMLEAD,
+            context={
+                'recipient_name':  lead.full_name,
+                'escalation_days': lead.teamlead_escalation_days,
+                'today_str':       today,
+                'task_count':      len(tasks),
+                'tasks':           serialized,
+            },
+            recipients_override=[lead.email],
+        )
+        logger.info(f'Sent escalation Team Lead email to {lead.email} for {len(tasks)} tasks')
+

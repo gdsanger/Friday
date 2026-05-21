@@ -73,6 +73,22 @@ HOOKS = [
         'is_active': True,
         'description': 'Invitation email for new users.',
     },
+    {
+        'event': 'escalation_pm',
+        'template_name': 'escalation_pm',
+        'subject_template': '⚠️ {task_count} überfällige Tasks in deinen Projekten',
+        'recipients': [],  # Recipients passed directly
+        'is_active': True,
+        'description': 'Eskalation für Projektmanager — täglich 08:30.',
+    },
+    {
+        'event': 'escalation_teamlead',
+        'template_name': 'escalation_teamlead',
+        'subject_template': '⚠️ {task_count} überfällige Tasks in deinem Team',
+        'recipients': [],  # Recipients passed directly
+        'is_active': True,
+        'description': 'Eskalation für Team Leads — täglich 08:30.',
+    },
 ]
 
 
