@@ -106,6 +106,8 @@ class MailHook(models.Model):
     EVENT_PORTAL_DONE = 'portal_ticket_done'
     EVENT_DAILY_DIGEST = 'daily_digest'  # via Celery Beat
     EVENT_USER_INVITED = 'user_invited'
+    EVENT_ESCALATION_PM = 'escalation_pm'  # via Celery Beat
+    EVENT_ESCALATION_TEAMLEAD = 'escalation_teamlead'  # via Celery Beat
 
     EVENT_CHOICES = [
         (EVENT_TASK_CREATED, 'Task created'),
@@ -117,6 +119,8 @@ class MailHook(models.Model):
         (EVENT_PORTAL_DONE, 'Portal: Ticket completed'),
         (EVENT_DAILY_DIGEST, 'Daily summary'),
         (EVENT_USER_INVITED, 'User invited'),
+        (EVENT_ESCALATION_PM, 'Escalation: Project Manager'),
+        (EVENT_ESCALATION_TEAMLEAD, 'Escalation: Team Lead'),
     ]
 
     # Recipient Types

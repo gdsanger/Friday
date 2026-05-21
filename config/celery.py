@@ -32,6 +32,10 @@ app.conf.beat_schedule = {
         'task': 'apps.mail.tasks.send_overdue_notifications',
         'schedule': crontab(hour=8, minute=0),  # daily at 08:00
     },
+    'escalation-notifications': {
+        'task': 'apps.mail.tasks.send_escalation_notifications',
+        'schedule': crontab(hour=8, minute=30),  # daily at 08:30
+    },
 }
 
 
