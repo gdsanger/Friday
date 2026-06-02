@@ -409,7 +409,7 @@
                                      hx-target="this"
                                      hx-swap="outerHTML"
                                      style="cursor:pointer;">
-                                    {% if task.story_points %}
+                                    {% if task.story_points is not None %}
                                     <span style="font-family:var(--font-mono); font-weight:600;">
                                         {{ task.story_points }} SP
                                     </span>
