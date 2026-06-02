@@ -71,6 +71,9 @@ class TaskDetailView(LoginRequiredMixin, View):
             'available_labels': Label.objects.exclude(
                                    pk__in=task.labels.all()).order_by('name'),
             'checklist_templates': ChecklistTemplate.objects.all().order_by('name'),
+            # Add context for time_entry_list.html partial
+            'entries':         task.time_entries.select_related('user').order_by('-started_at'),
+            'total_m':         task.time_entries.aggregate(t=Sum('duration_m'))['t'] or 0,
         }
         template = 'tasks/partials/slide_over.html' if request.htmx else 'tasks/detail.html'
         return render(request, template, ctx)
@@ -646,7 +649,7 @@ class TaskEditFieldView(LoginRequiredMixin, View):
     Accepts: title, description, due_date, priority, status, requester
     Returns: updated field partial
     """
-    EDITABLE_FIELDS = ['title', 'description', 'due_date', 'priority', 'status', 'requester']
+    EDITABLE_FIELDS = ['title', 'description', 'due_date', 'priority', 'status', 'requester', 'story_points']
 
     def get(self, request, pk):
         """Return edit or view mode partial based on ?mode= parameter."""
@@ -698,6 +701,10 @@ class TaskEditFieldView(LoginRequiredMixin, View):
             User = get_user_model()
             task.requester = User.objects.filter(pk=value).first() if value else None
             task.save(update_fields=['requester'])
+        elif field == 'story_points':
+            # Special handling for decimal field
+            task.story_points = value if value else None
+            task.save(update_fields=['story_points'])
         else:
             setattr(task, field, value or None)
             task.save(update_fields=[field])
@@ -720,6 +727,10 @@ class TaskEditFieldView(LoginRequiredMixin, View):
             # This would require a new verb in the model, but the spec uses VERB_DEADLINE_CHANGED
             log_activity(task, request.user, TaskActivity.VERB_DEADLINE_CHANGED,
                         new_value=value if value else 'Entfernt')
+        elif field == 'story_points' and task.story_points != old_value:
+            log_activity(task, request.user, TaskActivity.VERB_SP_CHANGED,
+                        old_value=str(old_value) if old_value else '0',
+                        new_value=str(task.story_points) if task.story_points else '0')
 
         return render(request, f'tasks/partials/field_{field}.html', {'task': task, 'mode': 'view'})
 
@@ -768,6 +779,9 @@ class TaskDetailFullView(LoginRequiredMixin, View):
             'available_labels': Label.objects.exclude(
                                    pk__in=task.labels.all()).order_by('name'),
             'checklist_templates': ChecklistTemplate.objects.all().order_by('name'),
+            # Add context for time_entry_list.html partial
+            'entries':         task.time_entries.select_related('user').order_by('-started_at'),
+            'total_m':         task.time_entries.aggregate(t=Sum('duration_m'))['t'] or 0,
             'breadcrumb': [
                 {'label': 'Projects',      'url': reverse('projects:project-list')},
                 {'label': task.project.name, 'url': reverse('projects:project-detail', args=[task.project.pk])},
@@ -862,17 +876,33 @@ class AttachmentDownloadView(LoginRequiredMixin, View):
 class TimeEntryLogView(LoginRequiredMixin, View):
     """HTMX — log time on a task, return updated time entry list."""
     def post(self, request, pk):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+
         task       = get_object_or_404(Task, pk=pk)
         if not task.project.is_member(request.user):
             raise PermissionDenied
 
         duration_m = int(request.POST.get('duration_m', 0))
         note       = request.POST.get('note', '').strip()
+        user_id    = request.POST.get('user_id', '').strip()
+
+        # Determine which user to log time for
+        user_role = task.project.get_effective_role(request.user)
+        if user_id and user_role == 'manager':
+            # Project manager can log time for other users
+            log_user = User.objects.filter(pk=user_id).first()
+            if not log_user or not task.project.is_member(log_user):
+                # If invalid user or not a project member, log for request.user
+                log_user = request.user
+        else:
+            # Non-managers or empty user_id: log for themselves
+            log_user = request.user
 
         if duration_m > 0:
             TimeEntry.objects.create(
                 task       = task,
-                user       = request.user,
+                user       = log_user,
                 started_at = timezone.now(),
                 duration_m = duration_m,
                 note       = note,
@@ -880,8 +910,16 @@ class TimeEntryLogView(LoginRequiredMixin, View):
 
         entries    = task.time_entries.select_related('user').order_by('-started_at')
         total_m    = entries.aggregate(t=Sum('duration_m'))['t'] or 0
-        return render(request, 'tasks/partials/time_entry_list.html',
-                      {'task': task, 'entries': entries, 'total_m': total_m})
+
+        # Pass context including project members and user role for the template
+        context = {
+            'task': task,
+            'entries': entries,
+            'total_m': total_m,
+            'project_members': task.project.get_all_members().order_by('display_name'),
+            'user_role': user_role,
+        }
+        return render(request, 'tasks/partials/time_entry_list.html', context)
 
 
 class TimeEntryDeleteView(LoginRequiredMixin, View):
@@ -894,8 +932,17 @@ class TimeEntryDeleteView(LoginRequiredMixin, View):
         entry.delete()
         entries = task.time_entries.select_related('user').order_by('-started_at')
         total_m = entries.aggregate(t=Sum('duration_m'))['t'] or 0
-        return render(request, 'tasks/partials/time_entry_list.html',
-                      {'task': task, 'entries': entries, 'total_m': total_m})
+
+        # Pass context including project members and user role for the template
+        user_role = task.project.get_effective_role(request.user)
+        context = {
+            'task': task,
+            'entries': entries,
+            'total_m': total_m,
+            'project_members': task.project.get_all_members().order_by('display_name'),
+            'user_role': user_role,
+        }
+        return render(request, 'tasks/partials/time_entry_list.html', context)
 
 
 class TaskCloseFormView(LoginRequiredMixin, View):

@@ -1,0 +1,38 @@
+{% if mode == 'edit' %}
+<form hx-post="{% url 'tasks:task-edit-field' task.pk %}"
+      hx-target="this"
+      hx-swap="outerHTML">
+  {% csrf_token %}
+  <input type="hidden" name="field" value="story_points">
+  <input type="number"
+         name="value"
+         class="form-control form-control-sm"
+         value="{% if task.story_points is not None %}{{ task.story_points }}{% endif %}"
+         min="0.5"
+         max="40"
+         step="0.5"
+         style="max-width:100px;"
+         placeholder="z.B. 3"
+         autofocus
+         hx-on:blur="this.form.requestSubmit()"
+         hx-on:change="this.form.requestSubmit()">
+</form>
+{% else %}
+<div hx-get="{% url 'tasks:task-edit-field' task.pk %}?mode=edit&field=story_points"
+     hx-target="this"
+     hx-swap="outerHTML"
+     style="cursor:pointer;"
+     title="Click to edit">
+  {% if task.story_points is not None %}
+  <span style="font-family:var(--font-mono); font-weight:600;">
+    {{ task.story_points }} SP
+  </span>
+  <i class="bi bi-pencil text-muted ms-1" style="font-size:11px;"></i>
+  {% else %}
+  <span class="text-muted fst-italic" style="font-size:13px;">
+    Nicht geschätzt
+    <i class="bi bi-pencil ms-1" style="font-size:11px;"></i>
+  </span>
+  {% endif %}
+</div>
+{% endif %}
