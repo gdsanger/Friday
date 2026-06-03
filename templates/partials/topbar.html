@@ -1,15 +1,112 @@
 <!-- Topbar -->
 <header class="friday-topbar">
-    <div class="topbar-left">
-        <!-- Hamburger — nur auf Mobile sichtbar -->
-        <button class="hamburger-btn d-lg-none"
-                onclick="openSidebarMobile()"
-                aria-label="Menü öffnen">
-            <i class="bi bi-list"></i>
-        </button>
-        <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+
+  <!-- Links: Hamburger + Seitenname -->
+  <div class="topbar-left">
+    <button class="hamburger-btn d-lg-none"
+            onclick="openSidebarMobile()"
+            aria-label="Menü öffnen">
+      <i class="bi bi-list"></i>
+    </button>
+    <h1 class="page-title">
+      {% block page_title %}Dashboard{% endblock %}
+    </h1>
+  </div>
+
+  <!-- Mitte: Globale Suche -->
+  <div class="topbar-search">
+    <div class="topbar-search-wrap"
+         id="topbar-search-wrap">
+
+      <i class="bi bi-search topbar-search-icon"></i>
+
+      <input type="text"
+             id="topbar-search-input"
+             class="topbar-search-input"
+             placeholder="Suchen..."
+             autocomplete="off"
+             hx-get="{% url 'search:global' %}"
+             hx-trigger="keyup changed delay:300ms, focus"
+             hx-target="#topbar-search-results"
+             hx-include="#topbar-search-input"
+             name="q"
+             hx-swap="innerHTML">
+
+      <!-- Ergebnisse Dropdown -->
+      <div id="topbar-search-results"
+           class="topbar-search-results"
+           style="display:none;">
+      </div>
+
     </div>
-    <div class="topbar-right">
-        {% block topbar_actions %}{% endblock %}
+  </div>
+
+  <!-- Rechts: User -->
+  <div class="topbar-right">
+
+    <!-- User Dropdown -->
+    {% if user.is_authenticated %}
+    <div class="dropdown">
+      <button class="topbar-user-btn"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+        <div class="topbar-avatar">
+          {{ user.initials }}
+        </div>
+        <span class="topbar-username">
+          {{ user.get_short_name|default:user.username }}
+        </span>
+        <i class="bi bi-chevron-down topbar-chevron"></i>
+      </button>
+
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+          style="min-width:200px; font-size:13px;">
+
+        <li>
+          <div class="px-3 py-2 border-bottom">
+            <div class="fw-medium" style="font-size:13px;">
+              {{ user.full_name }}
+            </div>
+            <div class="text-muted" style="font-size:11px;">
+              {{ user.email }}
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <a class="dropdown-item d-flex align-items-center gap-2"
+             href="{% url 'accounts:profile' %}">
+            <i class="bi bi-person"></i> Profil
+          </a>
+        </li>
+
+        {% if user.is_staff %}
+        <li>
+          <a class="dropdown-item d-flex align-items-center gap-2"
+             href="{% url 'admin_panel:admin-dashboard' %}">
+            <i class="bi bi-gear"></i> Admin Panel
+          </a>
+        </li>
+        {% endif %}
+
+        <li><hr class="dropdown-divider"></li>
+
+        <li>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="dropdown-item d-flex align-items-center
+                           gap-2 text-danger">
+              <i class="bi bi-box-arrow-right"></i> Abmelden
+            </button>
+          </form>
+        </li>
+
+      </ul>
     </div>
+    {% endif %}
+
+  </div>
+
 </header>
