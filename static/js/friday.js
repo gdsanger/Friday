@@ -596,4 +596,37 @@
         closeSlideOver();
     });
 
+    // ── Topbar Search ─────────────────────────────────────────────
+
+    // Dropdown schließen wenn außerhalb geklickt
+    document.addEventListener('click', function(e) {
+        const wrap    = document.getElementById('topbar-search-wrap');
+        const results = document.getElementById('topbar-search-results');
+        if (wrap && !wrap.contains(e.target)) {
+            if (results) results.style.display = 'none';
+        }
+    });
+
+    // Ergebnisse einblenden wenn Inhalt da
+    document.addEventListener('htmx:afterSwap', function(e) {
+        if (e.target.id === 'topbar-search-results') {
+            const results = document.getElementById('topbar-search-results');
+            if (results && results.innerHTML.trim()) {
+                results.style.display = 'block';
+            } else {
+                results.style.display = 'none';
+            }
+        }
+    });
+
+    // ESC → Suche schließen
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const input   = document.getElementById('topbar-search-input');
+            const results = document.getElementById('topbar-search-results');
+            if (input)   input.value = '';
+            if (results) results.style.display = 'none';
+        }
+    });
+
 })();

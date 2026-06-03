@@ -20,6 +20,7 @@ urlpatterns = [
     path('admin-panel/', include('apps.admin_panel.urls')),
     path('portal/', include('apps.portal.urls')),
     path('api/mail/', include('apps.mail.urls')),
+    path('search/', include('apps.search.urls', namespace='search')),
     path('', include('apps.core.urls')),
     path('', include('apps.ai.urls')),
 ]

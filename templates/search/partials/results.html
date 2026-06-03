@@ -1,0 +1,52 @@
+{% if results %}
+<div class="search-results-header">
+  <div class="search-results-count">
+    {{ results|length }} Ergebnis{% if results|length != 1 %}se{% endif %}
+    für „{{ query }}"
+  </div>
+</div>
+
+{% for result in results %}
+<a href="{{ result.object_url }}"
+   class="search-result-item"
+   onclick="document.getElementById('topbar-search-results').style.display='none';
+            document.getElementById('topbar-search-input').value='';">
+
+  <!-- Icon je nach Typ -->
+  <div class="search-result-icon">
+    {% if result.object_type == 'task' %}
+    <i class="bi bi-check2-square"></i>
+    {% else %}
+    <i class="bi bi-paperclip"></i>
+    {% endif %}
+  </div>
+
+  <div class="search-result-body">
+    <div class="search-result-title">{{ result.title }}</div>
+    <div class="search-result-meta">
+      {% if result.project_name %}
+      {{ result.project_name }}
+      {% endif %}
+      {% if result.client_name %}
+      · {{ result.client_name }}
+      {% endif %}
+      {% if result.status %}
+      · {{ result.status }}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Relevanz Score -->
+  <div class="search-result-score">
+    {{ result.score }}
+  </div>
+
+</a>
+{% endfor %}
+
+{% else %}
+<div class="search-results-empty">
+  <i class="bi bi-search"></i>
+  Keine Ergebnisse für „{{ query }}"
+</div>
+{% endif %}
