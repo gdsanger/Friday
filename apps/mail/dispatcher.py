@@ -2,7 +2,14 @@
 Central mail dispatcher for Friday Mail Engine.
 Handles mail hook resolution and dispatching mail tasks to Celery.
 """
+from django.utils import timezone
+
 from apps.mail.models import MailHook
+
+
+def is_email_allowed_now() -> bool:
+    """Return False on weekends (Saturday/Sunday, Europe/Berlin)."""
+    return timezone.localtime().weekday() < 5
 
 
 def dispatch(event: str, context: dict, task=None, recipients_override: list[str] | None = None):
@@ -16,11 +23,15 @@ def dispatch(event: str, context: dict, task=None, recipients_override: list[str
         recipients_override: Direct email addresses (overrides hook recipients)
 
     Checks:
-    1. Hook active?
-    2. Recipients have mail notifications enabled?
-    3. Renders template
-    4. Sends via MailService (Celery Task)
+    1. Not weekend (Sat/Sun)?
+    2. Hook active?
+    3. Recipients have mail notifications enabled?
+    4. Renders template
+    5. Sends via MailService (Celery Task)
     """
+    if not is_email_allowed_now():
+        return
+
     try:
         hook = MailHook.objects.get(event=event, is_active=True)
     except MailHook.DoesNotExist:
