@@ -219,16 +219,28 @@ class PortalTicketCommentView(PortalUserRequiredMixin, View):
 
 
 class PortalTicketAttachmentView(PortalUserRequiredMixin, View):
-    """Upload an attachment to a ticket via HTMX."""
+    """Upload one or more attachments to a ticket via HTMX."""
 
     def post(self, request, pk):
         task = get_object_or_404(Task, pk=pk, requester=request.user)
-        file = request.FILES.get('file')
-        if file:
+        for file in request.FILES.getlist('file'):
             Attachment.objects.create(
                 task=task, uploaded_by=request.user,
                 file=file, filename=file.name, size_bytes=file.size,
             )
+        attachments = task.attachments.select_related('uploaded_by').order_by('created_at')
+        return render(request, 'portal/partials/attachment_list.html',
+                      {'task': task, 'attachments': attachments})
+
+
+class PortalTicketAttachmentDeleteView(PortalUserRequiredMixin, View):
+    """Delete an attachment from a ticket via HTMX."""
+
+    def delete(self, request, pk, attachment_pk):
+        task = get_object_or_404(Task, pk=pk, requester=request.user)
+        attachment = get_object_or_404(Attachment, pk=attachment_pk, task=task)
+        attachment.file.delete(save=False)
+        attachment.delete()
         attachments = task.attachments.select_related('uploaded_by').order_by('created_at')
         return render(request, 'portal/partials/attachment_list.html',
                       {'task': task, 'attachments': attachments})

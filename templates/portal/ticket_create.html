@@ -94,7 +94,11 @@
                    name="attachments"
                    class="form-control"
                    multiple>
-            <div class="form-text">Sie können mehrere Dateien auswählen.</div>
+            <div class="form-text">
+                Sie können mehrere Dateien gleichzeitig auswählen (Strg/Cmd + Klick).
+                Nach dem Speichern können Sie weitere Dateien hinzufügen.
+            </div>
+            <div id="file-list" class="mt-2"></div>
         </div>
     </div>
 
@@ -107,4 +111,70 @@
         </button>
     </div>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const input = document.getElementById('attachments');
+    const list  = document.getElementById('file-list');
+    let dt = new DataTransfer();
+
+    input.addEventListener('change', function () {
+        for (const file of this.files) {
+            let already = false;
+            for (const f of dt.files) {
+                if (f.name === file.name && f.size === file.size) { already = true; break; }
+            }
+            if (!already) dt.items.add(file);
+        }
+        input.files = dt.files;
+        render();
+    });
+
+    function render() {
+        list.innerHTML = '';
+        if (dt.files.length === 0) return;
+        const ul = document.createElement('ul');
+        ul.className = 'list-group list-group-flush border rounded';
+        for (let i = 0; i < dt.files.length; i++) {
+            const file = dt.files[i];
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center py-1 px-2';
+            li.innerHTML = `
+                <span class="small"><i class="bi bi-paperclip me-1 text-muted"></i>${escHtml(file.name)}
+                    <span class="text-muted ms-1">(${fmtSize(file.size)})</span>
+                </span>
+                <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2" title="Entfernen" data-idx="${i}">
+                    <i class="bi bi-x-lg"></i>
+                </button>`;
+            ul.appendChild(li);
+        }
+        list.appendChild(ul);
+
+        list.querySelectorAll('button[data-idx]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const idx = parseInt(this.dataset.idx);
+                const newDt = new DataTransfer();
+                for (let j = 0; j < dt.files.length; j++) {
+                    if (j !== idx) newDt.items.add(dt.files[j]);
+                }
+                dt = newDt;
+                input.files = dt.files;
+                render();
+            });
+        });
+    }
+
+    function fmtSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function escHtml(str) {
+        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+})();
+</script>
 {% endblock %}
