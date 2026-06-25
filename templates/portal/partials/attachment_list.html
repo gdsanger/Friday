@@ -1,3 +1,4 @@
+<div id="attachment-list">
 {% if attachments %}
 <div class="list-group list-group-flush">
     {% for attachment in attachments %}
@@ -9,14 +10,26 @@
                 ({{ attachment.size_bytes|filesizeformat }})
             </span>
         </div>
-        <a href="{% url 'tasks:attachment-download' attachment.pk %}"
-           class="btn btn-sm btn-outline-primary"
-           download>
-            <i class="bi bi-download"></i> Download
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'tasks:attachment-download' attachment.pk %}"
+               class="btn btn-sm btn-outline-primary"
+               download>
+                <i class="bi bi-download"></i> Download
+            </a>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    hx-delete="{% url 'portal-ticket-attachment-delete' task.pk attachment.pk %}"
+                    hx-target="#attachment-list"
+                    hx-swap="outerHTML"
+                    hx-confirm="Anhang '{{ attachment.filename }}' wirklich löschen?"
+                    title="Anhang entfernen">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
 <p class="text-muted mb-0">Noch keine Anhänge vorhanden.</p>
 {% endif %}
+</div>
